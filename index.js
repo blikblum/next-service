@@ -10,7 +10,8 @@ const serviceMap = new Map()
 
 /**
  * Get the service id from a service key
- * @param {String | Class} serviceKey Service key
+ * @param {string | Class} serviceKey Service key
+ * @returns {string}
  */
 function getServiceId(serviceKey) {
   if (typeof serviceKey === 'string') return serviceKey
@@ -19,14 +20,15 @@ function getServiceId(serviceKey) {
 }
 
 /**
+ * @template {Class} C
  * @overload
- * @param {Class} serviceKey Service key
- * @returns {InstanceType<typeof Class>}
+ * @param {C} serviceKey Service key
+ * @returns {InstanceType<C>}
  */
 
 /**
  * @overload
- * @param {String} serviceKey Service key
+ * @param {string} serviceKey Service key
  * @returns {any}
  */
 function resolve(serviceKey) {
@@ -37,14 +39,14 @@ function resolve(serviceKey) {
  * Inject a service into decorated class field using field name as service key
  * @overload
  * @param {Object} target Target object (class prototype)
- * @param {String} fieldName Field name
+ * @param {string} fieldName Field name
  * @returns {void}
  */
 
 /**
  * Inject a service into decorated class field using a string id or class as service key
  * @overload
- * @param {String | Class} serviceKey Key to the service to be injected. Can be a string or the registered class
+ * @param {string | Class} serviceKey Key to the service to be injected. Can be a string or the registered class
  * @returns {(target: any, fieldName: string) => void}
  */
 function inject(serviceOrProtoOrDescriptor, fieldName, service) {
@@ -92,15 +94,15 @@ function registerService(ServiceClass, serviceId, dependencies = []) {
  * Declares the decorated class as a service using the class name as service id
  * @overload
  * @param {Class} Class
- * @returns {any}
+ * @returns {void}
  */
 
 /**
  * Declares the decorated class as a service and the dependencies to be injected in constructor
  * @overload
- * @param {String} serviceId Id of the service to be registered
- * @param {(String | Class)[]} [dependencies] Service dependencies
- * @returns {(descriptorOrCtor: Class) => any}
+ * @param {string} serviceId Id of the service to be registered
+ * @param {(string | Class)[]} [dependencies] Service dependencies
+ * @returns {(target: Class) => void}
  */
 function service(
   serviceOrDescriptorOrCtor,

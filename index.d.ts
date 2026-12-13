@@ -1,61 +1,36 @@
+import Bottle = require('bottlejs')
+
 export type Class = {
   new (...args: any[]): any
 }
-export const registry: Bottle<string>
-export const container: Bottle.IContainer<string>
-/**
- * Declares the decorated class as a service using the class name as service id
- * @overload
- * @param {Class} Class
- * @returns {any}
- */
-export function service(Class: Class): any
-/**
- * Declares the decorated class as a service and the dependencies to be injected in constructor
- * @overload
- * @param {String} serviceId Id of the service to be registered
- * @param {(String | Class)[]} [dependencies] Service dependencies
- * @returns {(descriptorOrCtor: Class) => any}
- */
+
+/** Augment this interface with service IDs and their instance types. */
+export interface ServiceMap {}
+
+export type ServiceContainer = Bottle.IContainer<string> & ServiceMap
+export const registry: Bottle<string> & { container: ServiceContainer }
+export const container: ServiceContainer
+
+/** Register a class using its name as the service ID. */
+export function service(target: Class): void
+/** Register a class with an explicit ID and optional constructor dependencies. */
 export function service(
   serviceId: string,
   dependencies?: (string | Class)[]
-): (descriptorOrCtor: Class) => any
-/**
- * Inject a service into decorated class field using field name as service key
- * @overload
- * @param {Object} target Target object (class prototype)
- * @param {String} fieldName Field name
- * @returns {void}
- */
+): (target: Class) => void
+
+/** Inject a service using the field name as the service ID. */
 export function inject(target: Object, fieldName: string): void
-/**
- * Inject a service into decorated class field using a string id or class as service key
- * @overload
- * @param {String | Class} serviceKey Key to the service to be injected. Can be a string or the registered class
- * @returns {(target: any, fieldName: string) => void}
- */
+/** Inject a service by ID or class. */
 export function inject(
   serviceKey: string | Class
 ): (target: any, fieldName: string) => void
-/**
- * @overload
- * @param {Class} serviceKey Service key
- * @returns {InstanceType<typeof Class>}
- */
-export function resolve(serviceKey: Class): InstanceType<typeof Class>
-/**
- * @overload
- * @param {String} serviceKey Service key
- * @returns {any}
- */
+
+export function resolve<K extends keyof ServiceMap & string>(
+  serviceKey: K
+): ServiceMap[K]
+export function resolve<C extends Class>(serviceKey: C): InstanceType<C>
 export function resolve(serviceKey: string): any
-/**
- * @typedef {{new (...args: any[]): any}} Class
- */
-/**
- * Get the service id from a service key
- * @param {String | Class} serviceKey Service key
- */
-export function getServiceId(serviceKey: string | Class): any
-import Bottle from 'bottlejs'
+
+/** Return the registered service ID or the class name. */
+export function getServiceId(serviceKey: string | Class): string

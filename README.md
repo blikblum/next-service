@@ -91,7 +91,41 @@ class ConsumerService {
 }
 ```
 
-#### Bottlejs API
+### TypeScript
+
+`resolve(AppStore)` infers the instance type from the constructor. To get the
+same inference for service IDs, augment `ServiceMap` in a file included by
+your TypeScript project.
+
+```ts
+// services.d.ts
+import 'next-service'
+import type { AppStore } from './AppStore'
+import type { SessionStore } from './SessionStore'
+
+declare module 'next-service' {
+  interface ServiceMap {
+    appStore: AppStore
+    sessionStore: SessionStore
+  }
+}
+```
+
+Use the IDs you register at runtime. The interface only supplies types.
+
+```ts
+import { container, registry, resolve } from 'next-service'
+import { AppStore } from './AppStore'
+
+const store = resolve(AppStore) // AppStore
+const named = resolve('appStore') // AppStore
+const entry = container.appStore // AppStore
+const session = registry.container.sessionStore // SessionStore
+```
+
+Unknown IDs and variables typed as `string` still resolve to `any`.
+
+### Bottlejs API
 
 Its possible to use the [Bottlejs](https://github.com/young-steveo/bottlejs) API
 
