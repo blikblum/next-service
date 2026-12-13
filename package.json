@@ -30,5 +30,5 @@
     "test": "mocha --require @babel/register 'tests/**/**spec.js'",
     "test:typescript": "mocha --require esbuild-runner/register 'tests/**/**spec.js'"
   },
-  "packageManager": "yarn@4.3.1"
+  "packageManager": "yarn@4.19.0"
 }
